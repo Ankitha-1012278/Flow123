@@ -1,0 +1,240 @@
+import React from 'react';
+
+/*
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Mail, Eye, EyeOff, Calendar, Users, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
+
+// Asset Imports (Logo of the application)
+import customLogo from '../assets/logo-flowtrack.png';
+
+ * LoginPage Component
+ * Renders the login portal for ScalozFlow.
+ * 
+ * Features:
+ * - Responsive split layout: left side shows product branding/features, right side contains the form.
+ * - Handles authentication using the `useAuth` context.
+ * - Redirects authenticated users to the dashboard.
+ 
+const LoginPageOriginal = () => {
+  // State for storing user input: Email Address or Employee ID
+  const [identifier, setIdentifier] = useState('');
+  
+  // State for storing the user's password input
+  const [password, setPassword] = useState('');
+  
+  // State for holding any API or validation error messages
+  const [error, setError] = useState('');
+  
+  // State to track if the login API request is currently in progress
+  const [isLoading, setIsLoading] = useState(false);
+  
+  // State to toggle the visibility of the password characters
+  const [showPassword, setShowPassword] = useState(false);
+  
+  // Hook to access authentication functions (login status and user details) from Context
+  const { login } = useAuth();
+  
+  // Hook to navigate programmatically between routes
+  const navigate = useNavigate();
+
+  // handleLogin
+  // Event handler for form submission. Sends user credentials to the backend
+  // for verification, updates local authentication state, and redirects.
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+    try {
+      // POST request to authenticate credentials (either email or Employee ID)
+      const response = await api.post('/auth/login', { identifier, password });
+      
+      // Extract authentication details from response
+      const { token, id, name, role, email, passwordResetRequired } = response.data;
+      
+      // Save authenticated session in auth context
+      login({ token, id, name, email, role, passwordResetRequired });
+      
+      // Redirect authenticated user to Dashboard
+      navigate('/dashboard', { replace: true });
+    } catch (err: any) {
+      // Set error message from API response or fallback default
+      setError(err.response?.data?.message || 'Login failed');
+    } finally {
+      // Reset loading state
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col md:flex-row font-sans">
+
+      {/* Left Side - Dark Blue with Features * /}
+      <div className="w-full md:w-1/2 bg-[#0B3D91] p-8 md:p-16 flex flex-col justify-between text-white relative">
+
+        {/* Logo and Branding * /}
+        <div className="flex items-center gap-3">
+          <img src={customLogo} alt="ScalozFlow Logo" className="w-10 h-10" />
+          <span className="text-xl font-bold">ScalozFlow</span>
+        </div>
+
+        {/* Hero Section * /}
+        <div className="max-w-md my-auto py-12">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight text-white">
+            Empower Your Team to Achieve More.
+          </h1>
+          <p className="text-gray-400 text-sm mb-12 leading-relaxed">
+            ScalozFlow offers a comprehensive toolkit to streamline project management and foster collaborative growth.
+          </p>
+
+          {/* Feature Boxes * /}
+          <div className="space-y-4">
+            {/* Feature 1 * /}
+            <div className="bg-[#0B3D91] border border-[#1E265C] rounded-xl p-4 flex gap-4 items-start">
+              <div className="bg-[#0B3D91] p-2.5 rounded-lg text-blue-400 flex-shrink-0">
+                <Calendar size={20} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm mb-1">Agile Roadmap Planning</h3>
+                <p className="text-white text-xs leading-relaxed">
+                  Align daily tasks with long-term strategic goals and visualize dependencies.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 2 * /}
+            <div className="bg-[#0B3D91] border border-[#1E265C] rounded-xl p-4 flex gap-4 items-start">
+              <div className="bg-[#0B3D91] p-2.5 rounded-lg text-blue-400 flex-shrink-0">
+                <Users size={20} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm mb-1">Customizable Collaboration</h3>
+                <p className="text-white text-xs leading-relaxed">
+                  Discussion threads and file sharing right where the work happens, plus flexible views.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer * /}
+        <div className="text-gray-600 text-xs mt-auto pt-8">
+          © 2026 ScalozFlow Co. All rights reserved.
+        </div>
+      </div>
+
+      {/* Right Side - Login Form * /}
+      <div className="w-full md:w-1/2 bg-white p-8 md:p-16 flex flex-col justify-center items-center">
+
+        <div className="w-full max-w-sm">
+          {/* Form Logo & Header * /}
+          <div className="flex flex-col items-center mb-10">
+            <img src={customLogo} alt="Logo" className="w-14 h-14 mb-4" />
+            <h2 className="text-[#0D1543] text-2xl font-bold tracking-tight">ScalozFlow</h2>
+          </div>
+
+          {error && (
+            <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg text-sm mb-6 text-center border border-red-100">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-6">
+            {/* Email / EMP ID Field * /}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Email Address / EMP ID</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  className="w-full h-12 bg-[#EBF1FF] border border-[#D9E4FF] rounded-lg px-4 text-sm font-medium text-gray-800 placeholder:text-gray-400 focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  value={identifier}
+                  onChange={e => setIdentifier(e.target.value)}
+                  placeholder="Enter your email or Employee ID"
+                />
+                <Mail className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              </div>
+            </div>
+
+            {/* Password Field * /}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Password</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  className="w-full h-12 bg-[#EBF1FF] border border-[#D9E4FF] rounded-lg px-4 text-sm font-medium text-gray-800 placeholder:text-gray-400 focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            {/* Forgot Password * /}
+            <div className="flex justify-end">
+              <Link to="/forgot-password" className="text-xs font-semibold text-blue-600 hover:underline">
+                Forgot Password?
+              </Link>
+            </div>
+
+            {/* Login Button * /}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full h-12 bg-[#0B3D91] hover:bg-[#082E6E] text-white rounded-lg font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+            >
+              {isLoading ? (
+                <div className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  Login <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+*/
+
+const LoginPage = () => {
+  React.useEffect(() => {
+    const { protocol, hostname } = window.location;
+    let targetHost = hostname;
+    let portSuffix = '';
+
+    // Parse tenant from subdomain if present (e.g. company.scalozflow.scaloz.com or company.localhost)
+    let tenantSubdomain = '';
+    const parts = hostname.split('.');
+    if (hostname.includes('localhost') || hostname === '127.0.0.1') {
+      portSuffix = ':3001';
+      if (parts.length > 1 && parts[0] !== 'localhost' && parts[0] !== '127') {
+        tenantSubdomain = parts[0];
+      }
+      if (tenantSubdomain) {
+        targetHost = `${tenantSubdomain}.localhost`;
+      }
+    } else {
+      // Replaces 'scalozflow' with 'apps' in production
+      targetHost = hostname.replace(/\bscalozflow\b/gi, 'apps');
+    }
+
+    window.location.replace(`${protocol}//${targetHost}${portSuffix}/`);
+  }, []);
+
+  return null;
+};
+
+export default LoginPage;
